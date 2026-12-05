@@ -1,0 +1,26 @@
+{
+  "name": "TvHub · 全网影视聚合搜索",
+  "short_name": "TvHub",
+  "description": "一次搜索，比对全网影视片源线路；浏览器内真实试播、自动换源，点开就能接着上次看。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07080b",
+  "theme_color": "#07080b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+node_modules/
+.wrangler/
+.dev.vars
+.DS_Store
+*.log
+.playwright-mcp/
+
+# 本地临时资料（别人家的构建包、离线片源清单等）
+data/
+
+# Android 电视壳
+android/.gradle/
+android/build/
+android/app/build/
+android/keys/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+
+# 电视端调试截图
+.shots/
