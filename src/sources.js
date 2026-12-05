@@ -2,7 +2,7 @@
 // 只要接口支持 ?ac=detail&wd=关键词 与 ?ac=detail&ids=ID，就能加进来。
 // priority 越小越先请求，数字相同按数组顺序。
 
-export const SOURCES_VERSION = 8
+export const SOURCES_VERSION = 10
 
 export const SOURCES = [
   { id: 'bfzy', name: '暴风资源', url: 'https://bfzyapi.com/api.php/provide/vod/', priority: 1, enabled: true, note: 'm3u8 直连，速度稳定' },
@@ -33,6 +33,27 @@ export const SOURCES = [
   { id: 'huya', name: '虎牙资源', url: 'https://www.huyaapi.com/api.php/provide/vod/', priority: 21, enabled: true, note: '与红牛同库，huyall 独立线路' },
   { id: 'jingyu', name: '鲸鱼资源', url: 'https://jyzyapi.com/provide/vod', priority: 22, enabled: true, note: '与金鹰同库，kuktxu 线路，接口挂了可顶上' },
   { id: 'yzzy2', name: '优质备用', url: 'https://api.yyzy-tv.vip/inc/apijson.php', priority: 23, enabled: true, note: '与优质资源同库，备用接口' },
+  // 2026-12-05 实测新增：均用「庆余年」和「哪吒」双关键词搜过，返回 JSON 且含 m3u8 线路。
+  // 辣椒 72/5 条、鲨鱼 81/7 条、森林 48/7 条、番茄 8/8 条；纯 m3u8 版去掉网页播放页，广告更少。
+  { id: 'lajiao', name: '辣椒资源', url: 'https://apilj.com/api.php/provide/vod/', priority: 4, enabled: true, note: '21.5万条，m3u8 直连，实测高清' },
+  { id: 'shayu', name: '鲨鱼资源', url: 'https://shayuapi.com/api.php/provide/vod/', priority: 5, enabled: true, note: '26.9万条，m3u8 直连，实测 81 条' },
+  { id: 'senlin', name: '森林资源', url: 'https://slapibf.com/api.php/provide/vod/', priority: 6, enabled: true, note: 'm3u8 直连，实测 48 条' },
+  { id: 'lzm3u8', name: '量子 m3u8 版', url: 'https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8/', priority: 6, enabled: true, note: '量子纯 m3u8 版，实测 1000 条（上限）' },
+  { id: 'fanqie', name: '番茄资源', url: 'https://fqzy.me/api.php/provide/vod/', priority: 7, enabled: true, note: 'fqm3u8 直连，实测 8 条' },
+  { id: 'hnm3u8', name: '红牛 m3u8 版', url: 'https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8/', priority: 11, enabled: true, note: '红牛纯 m3u8 版，实测 8 条' },
+  { id: 'guangsum3u8', name: '光速 m3u8 版', url: 'https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/', priority: 12, enabled: true, note: '光速纯 m3u8 版，实测 8 条' },
+  { id: 'jinyingm3u8', name: '金鹰 m3u8 版', url: 'https://jyzyapi.com/provide/vod/from/jinyingm3u8/', priority: 15, enabled: true, note: '金鹰纯 m3u8 版，实测 8 条' },
+  { id: 'yutu', name: '玉兔资源', url: 'https://apiyutu.com/api.php/provide/vod/', priority: 20, enabled: false, note: 'ytm3u8 直连，但实测慢、偶尔超时，备用' },
+  // 2026-12-05 第二批：已有源的纯 m3u8 优化版（from/<播放源名>/），只返回 m3u8 线路，体积更小、广告更少。
+  // 均用「庆余年」和「哪吒」双关键词实测通过。百度 m3u8 版实测 4.4s/7.8s 太慢，没加；索尼、快车、天空、爱酷、6U、诺讯、小猫咪、忆梦实测失败，没加。
+  { id: 'bfzym3u8', name: '暴风 m3u8 版', url: 'https://bfzyapi.com/api.php/provide/vod/from/bfzym3u8/', priority: 1, enabled: true, note: '暴风纯 m3u8 版，实测 1000/61 条' },
+  { id: 'hhm3u8', name: '豪华 m3u8 版', url: 'https://hhzyapi.com/api.php/provide/vod/from/hhm3u8/', priority: 3, enabled: true, note: '豪华纯 m3u8 版，实测 8/25 条' },
+  { id: 'wjm3u8', name: '无尽 m3u8 版', url: 'https://api.wujinapi.com/api.php/provide/vod/from/wjm3u8/', priority: 5, enabled: true, note: '无尽纯 m3u8 版，实测 9/28 条，稍慢' },
+  { id: 'modum3u8', name: '魔都 m3u8 版', url: 'https://caiji.moduapi.cc/api.php/provide/vod/from/modum3u8/', priority: 8, enabled: true, note: '魔都纯 m3u8 版，实测 3/14 条' },
+  { id: 'jsm3u8', name: '极速 m3u8 版', url: 'https://jszyapi.com/api.php/provide/vod/from/jsm3u8/', priority: 9, enabled: true, note: '极速纯 m3u8 版，实测 8/24 条' },
+  { id: 'ffm3u8', name: '非凡 m3u8 版', url: 'https://cj.ffzyapi.com/api.php/provide/vod/from/ffm3u8/', priority: 10, enabled: true, note: '非凡纯 m3u8 版，实测 8/16 条' },
+  { id: 'dyttm3u8', name: '电影天堂 m3u8 版', url: 'https://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/', priority: 14, enabled: true, note: '电影天堂纯 m3u8 版，实测 7/16 条' },
+  { id: 'subm3u8', name: '速播 m3u8 版', url: 'https://subocaiji.com/api.php/provide/vod/from/subm3u8/', priority: 28, enabled: true, note: '速播纯 m3u8 版，实测 8/25 条' },
   { id: 'lziapi', name: '量子（镜像）', url: 'https://cj.lziapi.com/api.php/provide/vod', priority: 24, enabled: false, note: 'MoonTV 默认源，与量子资源同内容，默认关闭' },
   { id: 'ikunm3u8', name: 'iKun m3u8 版', url: 'https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/', priority: 25, enabled: false, note: 'MoonTV 默认源，与 iKun 同源的纯 m3u8 接口，默认关闭' },
   // 以下接口来自同类聚合站的配置，当前各有硬伤，先留作备选，默认关闭。
