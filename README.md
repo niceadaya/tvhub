@@ -74,6 +74,7 @@ npx wrangler deploy
 | --- | --- | --- |
 | `TMDB_API_KEY` 或 `TMDB_TOKEN` | 首屏是内置的精选片单，排行 tab 走豆瓣榜单 | 排行 tab 换成 TMDB 榜单；首屏精选不依赖它 |
 | `TVBOX_PASSWORD` | `/api/tvbox/config` 关闭 | 开启 TVBox 订阅，用口令保护片源清单 |
+| `SHOW_ADULT` | 搜索、详情不展示成人内容 | 填 `1` 后正常展示；开关在 Worker 设置里改，改完一分钟内生效，不用发版 |
 | `ALLOWED_SOURCE_HOSTS` | 自定义片源不限制域名 | 只允许清单里的域名，子域名自动放行 |
 | `ALLOWED_ORIGIN` | 只允许同源调用 API | 允许指定站点跨域读取 |
 | `TVHUB_CONFIG`（KV）或 `TVHUB_CONFIG_JSON` | 使用代码里的默认配置 | 在线调整启用源、并发等，改完一分钟内生效，不用发版 |
