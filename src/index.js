@@ -6,6 +6,7 @@ import { cleanText, stripTags } from './lib/text.js'
 import { assertPublicUrl, looksPlaylistUrl, normalizeRemoteUrl } from './lib/url.js'
 import { fetchWithTimeout, readTextLimited, readBytesLimited, corsHeaders, json } from './lib/http.js'
 import { collectSearchItems, normalizeListItem, parsePlayGroups } from './lib/maccms.js'
+import { collectKyjSearchItems, normalizeKyjVod, parseKyjPlayGroups } from './lib/kuyingju.js'
 import { CACHE_BROWSE_TTL, browseCacheKey, browseSource, browseTtlOf, isBrowseCategory } from './lib/browse.js'
 import { rewriteManifest } from './lib/manifest.js'
 import { CACHE_SCHEMA, cachedJson, cacheKeyOf, getCache } from './lib/cache.js'
@@ -426,8 +427,14 @@ async function handleSearch(request, env, ctx, url) {
 
   const cacheKey = `search/${cacheKeyOf(source, { wd: keyword, page })}`
   const { value, cached } = await cachedJson(cacheKey, CACHE_SEARCH_TTL, async () => {
-    const primary = await fetchMac(source, { ac: 'detail', wd: keyword, pg: page }, TIMEOUT_SEARCH_MS)
-    let items = collectSearchItems(primary)
+    // 酷影聚合不是苹果 CMS：搜索用 ?ac=search&wd=&pg=&src={sid}，返回格式也不同，走单独的适配器。
+    const isKyj = source.type === 'kyj'
+    const collect = isKyj ? collectKyjSearchItems : collectSearchItems
+    const fetchSearch = (wd) => isKyj
+      ? fetchMac(source, { ac: 'search', wd, pg: page, src: source.sid }, TIMEOUT_SEARCH_MS)
+      : fetchMac(source, { ac: 'detail', wd, pg: page }, TIMEOUT_SEARCH_MS)
+    const primary = await fetchSearch(keyword)
+    let items = collect(primary)
     let total = Number(primary.total) || items.length
     let fallbackQuery = ''
 
@@ -437,8 +444,8 @@ async function handleSearch(request, env, ctx, url) {
       const guess = fallbackQueryOf(keyword)
       if (guess) {
         try {
-          const secondary = await fetchMac(source, { ac: 'detail', wd: guess, pg: 1 }, TIMEOUT_SEARCH_MS)
-          const fallbackItems = collectSearchItems(secondary)
+          const secondary = await fetchSearch(guess)
+          const fallbackItems = collect(secondary)
           if (fallbackItems.length) {
             items = fallbackItems
             total = Number(secondary.total) || fallbackItems.length
@@ -470,6 +477,17 @@ async function handleDetail(request, env, ctx, url) {
 
   const cacheKey = `detail/${cacheKeyOf(source, { id })}`
   const { value, cached } = await cachedJson(cacheKey, CACHE_DETAIL_TTL, async () => {
+    // 酷影聚合详情用 ?ac=detail&id=&src={sid}，返回 { vod, lines }，不是苹果 CMS 的 list。
+    if (source.type === 'kyj') {
+      const raw = await fetchMac(source, { ac: 'detail', id, src: source.sid }, TIMEOUT_DETAIL_MS)
+      const item = normalizeKyjVod(raw.vod)
+      if (!item) throw new HttpError(404, '没有找到这部影片', 'not_found')
+      return {
+        source: { id: source.id, name: source.name },
+        item,
+        lines: parseKyjPlayGroups(raw)
+      }
+    }
     const raw = await fetchMac(source, { ac: 'detail', ids: id }, TIMEOUT_DETAIL_MS)
     const list = Array.isArray(raw.list) ? raw.list : []
     const first = list.find(item => item && String(item.vod_id) === String(id)) || list[0]
