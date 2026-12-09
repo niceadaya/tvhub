@@ -7,6 +7,7 @@ import { assertPublicUrl, looksPlaylistUrl, normalizeRemoteUrl } from './lib/url
 import { fetchWithTimeout, readTextLimited, readBytesLimited, corsHeaders, json } from './lib/http.js'
 import { collectSearchItems, normalizeListItem, parsePlayGroups } from './lib/maccms.js'
 import { collectKyjSearchItems, normalizeKyjVod, parseKyjPlayGroups } from './lib/kuyingju.js'
+import { isAdultItem, showAdultEnabled } from './lib/adult.js'
 import { CACHE_BROWSE_TTL, browseCacheKey, browseSource, browseTtlOf, isBrowseCategory } from './lib/browse.js'
 import { rewriteManifest } from './lib/manifest.js'
 import { CACHE_SCHEMA, cachedJson, cacheKeyOf, getCache } from './lib/cache.js'
@@ -425,7 +426,9 @@ async function handleSearch(request, env, ctx, url) {
   if (!keyword) throw new HttpError(400, '请输入搜索关键词')
   const page = clampInt(url.searchParams.get('page'), 1, 1, 20)
 
-  const cacheKey = `search/${cacheKeyOf(source, { wd: keyword, page })}`
+  // 开关状态进缓存 key：后台翻开关后，旧的缓存结果不会继续顶替新状态。
+  const adult = showAdultEnabled(env) ? 1 : 0
+  const cacheKey = `search/${cacheKeyOf(source, { wd: keyword, page, adult })}`
   const { value, cached } = await cachedJson(cacheKey, CACHE_SEARCH_TTL, async () => {
     // 酷影聚合不是苹果 CMS：搜索用 ?ac=search&wd=&pg=&src={sid}，返回格式也不同，走单独的适配器。
     const isKyj = source.type === 'kyj'
@@ -457,6 +460,12 @@ async function handleSearch(request, env, ctx, url) {
       }
     }
 
+    // 后台开关 SHOW_ADULT 没开时，成人内容不进搜索结果；total 按过滤后的条数算。
+    if (!adult) {
+      items = items.filter(item => !isAdultItem(item))
+      total = items.length
+    }
+
     return {
       source: { id: source.id, name: source.name },
       keyword,
@@ -475,13 +484,15 @@ async function handleDetail(request, env, ctx, url) {
   const id = cleanText(url.searchParams.get('id'), 40)
   if (!id) throw new HttpError(400, '缺少影片 ID')
 
-  const cacheKey = `detail/${cacheKeyOf(source, { id })}`
+  const adult = showAdultEnabled(env) ? 1 : 0
+  const cacheKey = `detail/${cacheKeyOf(source, { id, adult })}`
   const { value, cached } = await cachedJson(cacheKey, CACHE_DETAIL_TTL, async () => {
     // 酷影聚合详情用 ?ac=detail&id=&src={sid}，返回 { vod, lines }，不是苹果 CMS 的 list。
     if (source.type === 'kyj') {
       const raw = await fetchMac(source, { ac: 'detail', id, src: source.sid }, TIMEOUT_DETAIL_MS)
       const item = normalizeKyjVod(raw.vod)
       if (!item) throw new HttpError(404, '没有找到这部影片', 'not_found')
+      if (!adult && isAdultItem(item)) throw new HttpError(404, '没有找到这部影片', 'not_found')
       return {
         source: { id: source.id, name: source.name },
         item,
@@ -493,6 +504,8 @@ async function handleDetail(request, env, ctx, url) {
     const first = list.find(item => item && String(item.vod_id) === String(id)) || list[0]
     const item = normalizeListItem(first)
     if (!item) throw new HttpError(404, '没有找到这部影片', 'not_found')
+    // 后台开关没开时，成人详情直链也不放行（搜不到也点不进去）。
+    if (!adult && isAdultItem(item)) throw new HttpError(404, '没有找到这部影片', 'not_found')
     return {
       source: { id: source.id, name: source.name },
       item,
