@@ -1,8 +1,9 @@
 // 影视源：兼容苹果 CMS V10（MacCMS）的采集接口。
 // 只要接口支持 ?ac=detail&wd=关键词 与 ?ac=detail&ids=ID，就能加进来。
+// 例外：type: 'kyj' 的酷影聚合源不是 CMS 格式，走 src/lib/kuyingju.js 适配器（?ac=search&wd=&src={sid} / ?ac=detail&id=&src={sid}）。
 // priority 越小越先请求，数字相同按数组顺序。
 
-export const SOURCES_VERSION = 10
+export const SOURCES_VERSION = 11
 
 export const SOURCES = [
   { id: 'bfzy', name: '暴风资源', url: 'https://bfzyapi.com/api.php/provide/vod/', priority: 1, enabled: true, note: 'm3u8 直连，速度稳定' },
@@ -36,6 +37,10 @@ export const SOURCES = [
   // 2026-12-05 实测新增：均用「庆余年」和「哪吒」双关键词搜过，返回 JSON 且含 m3u8 线路。
   // 辣椒 72/5 条、鲨鱼 81/7 条、森林 48/7 条、番茄 8/8 条；纯 m3u8 版去掉网页播放页，广告更少。
   { id: 'lajiao', name: '辣椒资源', url: 'https://apilj.com/api.php/provide/vod/', priority: 4, enabled: true, note: '21.5万条，m3u8 直连，实测高清' },
+  // 2026-12-09 新增：酷影聚合自定义接口（kuyingju.top），非苹果 CMS，走服务端适配器（src/lib/kuyingju.js）。
+  // 搜「庆余年」/「哪吒」双关键词实测通过，详情直出 m3u8。高清解析/超清解析两条现返回失败、太乙搜不到，没加。
+  { id: 'kyj_gaoqing', name: '酷影高清路线', url: 'https://kuyingju.top/api/kyj.php', type: 'kyj', sid: 'f5dfa47833', priority: 4, enabled: true, note: '聚合接口直出 m3u8，实测庆余年/哪吒' },
+  { id: 'kyj_youzhi', name: '酷影优质路线', url: 'https://kuyingju.top/api/kyj.php', type: 'kyj', sid: 'ffabbb7c23', priority: 5, enabled: true, note: '影图库直出 m3u8（1080zyk 线路），实测通过' },
   { id: 'shayu', name: '鲨鱼资源', url: 'https://shayuapi.com/api.php/provide/vod/', priority: 5, enabled: true, note: '26.9万条，m3u8 直连，实测 81 条' },
   { id: 'senlin', name: '森林资源', url: 'https://slapibf.com/api.php/provide/vod/', priority: 6, enabled: true, note: 'm3u8 直连，实测 48 条' },
   { id: 'lzm3u8', name: '量子 m3u8 版', url: 'https://cj.lziapi.com/api.php/provide/vod/from/lzm3u8/', priority: 6, enabled: true, note: '量子纯 m3u8 版，实测 1000 条（上限）' },
@@ -57,7 +62,7 @@ export const SOURCES = [
   { id: 'lziapi', name: '量子（镜像）', url: 'https://cj.lziapi.com/api.php/provide/vod', priority: 24, enabled: false, note: 'MoonTV 默认源，与量子资源同内容，默认关闭' },
   { id: 'ikunm3u8', name: 'iKun m3u8 版', url: 'https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/', priority: 25, enabled: false, note: 'MoonTV 默认源，与 iKun 同源的纯 m3u8 接口，默认关闭' },
   // 以下接口来自同类聚合站的配置，当前各有硬伤，先留作备选，默认关闭。
-  { id: 'fuying4k', name: '4K路线', url: 'https://kuyingju.cc/api/fuyingapi.php?fy=4k', priority: 26, enabled: false, note: '只返回平台播放页，需要服务端解析器，暂未接入' },
+  { id: 'fuying4k', name: '4K路线', url: 'https://kuyingju.cc/api/fuyingapi.php?fy=4k', priority: 26, enabled: false, note: '旧地址 kuyingju.cc 已 404；新聚合接口见酷影高清/优质路线' },
   { id: 'maoyan', name: '猫眼资源', url: 'https://api.maoyanapi.top/api.php/provide/vod/', priority: 27, enabled: false, note: '可搜索，播放域名在边缘超时' },
   { id: 'subo', name: '速播资源', url: 'https://subocaiji.com/api.php/provide/vod/', priority: 28, enabled: false, note: '可搜索，清单在边缘被拦（444）' },
   { id: 'zuida', name: '最大资源', url: 'https://api.zuidapi.com/api.php/provide/vod/', priority: 29, enabled: false, note: '接口忽略关键词，只能取最新' },
